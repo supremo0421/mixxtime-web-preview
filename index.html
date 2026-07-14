@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>MIXXTIME</title>
+    <link rel="icon" href="play-store-icon-512.png">
+    <link rel="apple-touch-icon" href="play-store-icon-512.png">
+    <style>
+        :root {
+            --bg: #f7f8fc;
+            --surface: #ffffff;
+            --surface-soft: #f0f4ff;
+            --surface-strong: #e7edfb;
+            --ink: #14151f;
+            --muted: #71768a;
+            --faint: #a9afbf;
+            --line: #e5e9f2;
+            --accent: #4967e9;
+            --accent-strong: #263fc6;
+            --success: #24966a;
+            --shadow: 0 24px 70px rgba(31, 44, 93, 0.16);
+            --radius: 8px;
+            --nav-h: 76px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(73, 103, 233, 0.12), transparent 28rem),
+                linear-gradient(180deg, #fbfcff 0%, var(--bg) 100%);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        .phone {
+            width: min(100%, 430px);
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: var(--bg);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eyebrow,
+        .caption {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .screen {
+            display: none;
+            padding: calc(18px + var(--safe-top)) 18px calc(var(--nav-h) + var(--safe-bottom) + 22px);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .web-preview-notice {
+            margin: 0 0 16px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+            font-weight: 700;
+        }
+
+        .web-preview-notice strong {
+            color: var(--accent-strong);
+        }
+
+        .hero-panel {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: start;
+            min-height: 230px;
+            padding: 22px;
+            border: 1px solid rgba(73, 103, 233, 0.15);
+            border-radius: var(--radius);
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(239, 243, 255, 0.98)),
+                var(--surface);
+            box-shadow: 0 16px 40px rgba(44, 60, 120, 0.11);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .hero-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -40px -64px auto;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: var(--member-wash, rgba(73, 103, 233, 0.18));
+            filter: blur(4px);
+        }
+
+        .hero-panel:active {
+            transform: scale(0.992);
+        }
+
+        .hero-panel:focus-visible {
+            outline: 3px solid var(--member-border, #cfd8ff);
+            outline-offset: 3px;
+        }
+
+        .hero-panel.check-ready {
+            border-color: var(--member-color, var(--accent));
+            box-shadow: 0 18px 44px rgba(44, 60, 120, 0.15);
+        }
+
+        .hero-panel.check-disabled {
+            cursor: not-allowed;
+        }
+
+        .hero-panel.check-disabled:active {
+            transform: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .eyebrow {
+            font-size: 13px;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+        .hero-title {
+            margin: 10px 0 0;
+            font-size: 32px;
+            line-height: 1.05;
+            letter-spacing: 0;
+            font-weight: 850;
+            word-break: keep-all;
+        }
+
+        .countdown {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .time-block {
+            min-width: 64px;
+            padding: 10px 8px;
+            border-radius: var(--radius);
+            background: #fff;
+            border: 1px solid var(--line);
+            text-align: center;
+        }
+
+        .time-block strong {
+            display: block;
+            font-size: 24px;
+            line-height: 1;
+            font-weight: 850;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-block span {
+            display: block;
+            margin-top: 6px;
+            font-size: 11px;
+            line-height: 1;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 30px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--muted);
+            border: 1px solid rgba(229, 233, 242, 0.84);
+            font-size: 12px;
+            line-height: 1;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .check-chip {
+            color: var(--member-color, var(--accent));
+        }
+
+        .check-chip.ready {
+            background: var(--member-color, var(--accent));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .check-chip.checked {
+            color: var(--success);
+        }
+
+        .avatar-orbit {
+            position: relative;
+            z-index: 1;
+            width: 82px;
+            height: 82px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--member-soft, #eef2ff);
+            border: 1px solid var(--member-border, #cfd8ff);
+            box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.54);
+        }
+
+        .avatar-orbit span {
+            font-size: 38px;
+            line-height: 1;
+        }
+
+        .summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0 24px;
+        }
+
+        .summary-item {
+            min-height: 74px;
+            padding: 12px;
+            border-radius: var(--radius);
+            background: var(--surface);
+            border: 1px solid var(--line);
+        }
+
+        .summary-item strong {
+            display: block;
+            font-size: 20px;
+            line-height: 1.1;
+            font-weight: 850;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-item span {
+            display: block;
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 2px 12px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 17px;
+            line-height: 1.25;
+            font-weight: 850;
+        }
+
+        .section-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 9px;
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--accent-strong);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            line-height: 1;
+            font-weight: 800;
+        }
+
+        .upcoming-list,
+        .alarm-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .legal-links {
+            display: flex;
+            justify-content: center;
+            padding: 18px 0 4px;
+        }
+
+        .legal-links a {
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .legal-links a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+
+        .upcoming-row,
+        .alarm-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 12px;
+            min-height: 66px;
+            padding: 12px;
+            border-radius: var(--radius);
+            background: var(--surface);
+            border: 1px solid var(--line);
+        }
+
+        .member-dot {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--member-soft, #eef2ff);
+            border: 1px solid var(--member-border, #cfd8ff);
+            font-size: 22px;
+        }
+
+        .row-main {
+            min-width: 0;
+        }
+
+        .row-main strong {
+            display: block;
+            font-size: 15px;
+            line-height: 1.2;
+            font-weight: 850;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .row-main span {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .check-count-text {
+            color: var(--member-color, var(--accent));
+            font-weight: 850;
+        }
+
+        .row-time {
+            text-align: right;
+            font-size: 15px;
+            line-height: 1.2;
+            font-weight: 850;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .row-time span {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1;
+            font-weight: 800;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 2px 16px;
+        }
+
+        .screen-title h2 {
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.08;
+            font-weight: 850;
+        }
+
+        .screen-title p {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .icon-button {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+
+        .segment {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 4px;
+            margin-bottom: 16px;
+            border-radius: var(--radius);
+            background: var(--surface-strong);
+        }
+
+        .segment button {
+            height: 38px;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1;
+            font-weight: 850;
+        }
+
+        .segment button.active {
+            background: var(--surface);
+            color: var(--accent-strong);
+            box-shadow: 0 6px 16px rgba(49, 66, 128, 0.1);
+        }
+
+        .alarm-row {
+            grid-template-columns: auto 1fr auto auto;
+            min-height: 72px;
+        }
+
+        .period-label {
+            margin: 18px 2px 8px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1;
+            font-weight: 850;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-flex;
+            width: 48px;
+            height: 30px;
+            flex: 0 0 auto;
+        }
+
+        .switch input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+        }
+
+        .switch-track {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            background: #d8deea;
+            transition: background 180ms ease;
+            position: relative;
+        }
+
+        .switch-track::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(20, 21, 31, 0.22);
+            transition: transform 180ms ease;
+        }
+
+        .switch input:checked + .switch-track {
+            background: var(--member-color, var(--accent));
+        }
+
+        .switch input:checked + .switch-track::after {
+            transform: translateX(18px);
+        }
+
+        .switch input:focus-visible + .switch-track,
+        .nav-button:focus-visible,
+        .segment button:focus-visible,
+        .icon-button:focus-visible,
+        .section-action:focus-visible {
+            outline: 3px solid rgba(73, 103, 233, 0.28);
+            outline-offset: 2px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: min(100%, 430px);
+            height: calc(var(--nav-h) + var(--safe-bottom));
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding: 10px 18px calc(10px + var(--safe-bottom));
+            background: rgba(255, 255, 255, 0.92);
+            border-top: 1px solid rgba(229, 233, 242, 0.88);
+            backdrop-filter: blur(18px);
+            z-index: 10;
+        }
+
+        .nav-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1;
+            font-weight: 850;
+        }
+
+        .nav-button.active {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .nav-button svg,
+        .icon-button svg,
+        .section-action svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2.2;
+        }
+
+        .sync-toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+            transform: translate(-50%, 12px);
+            width: min(calc(100% - 36px), 394px);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            border-radius: var(--radius);
+            background: rgba(20, 21, 31, 0.92);
+            color: #fff;
+            opacity: 0;
+            pointer-events: none;
+            font-size: 13px;
+            line-height: 1.2;
+            font-weight: 750;
+            transition: opacity 180ms ease, transform 180ms ease;
+            z-index: 20;
+        }
+
+        .sync-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        @media (min-width: 720px) {
+            body {
+                padding: 32px 0;
+            }
+
+            .phone {
+                min-height: min(860px, calc(100vh - 64px));
+                border-radius: 28px;
+            }
+
+            .bottom-nav {
+                bottom: 32px;
+                border-radius: 0 0 28px 28px;
+            }
+        }
+
+        @media (max-width: 370px) {
+            .hero-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .avatar-orbit {
+                width: 66px;
+                height: 66px;
+            }
+
+            .hero-title {
+                font-size: 28px;
+            }
+
+            .summary-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 1ms !important;
+                scroll-behavior: auto !important;
+                transition-duration: 1ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <main>
+            <section id="home-screen" class="screen active" aria-labelledby="home-title">
+                <p class="web-preview-notice"><strong>Web Preview</strong> · 화면과 기록 기능을 미리 체험하는 웹 버전입니다. 정확한 알림은 Android 앱에서 동작합니다.</p>
+                <div id="next-card" class="hero-panel" role="button" tabindex="0" aria-label="다음 데뷔시 확인">
+                    <div class="hero-content">
+                        <p class="eyebrow">다음 데뷔시</p>
+                        <h2 id="home-title" class="hero-title">계산 중...</h2>
+                        <div class="countdown" aria-live="polite">
+                            <div class="time-block"><strong id="count-hours">00</strong><span>시간</span></div>
+                            <div class="time-block"><strong id="count-minutes">00</strong><span>분</span></div>
+                            <div class="time-block"><strong id="count-seconds">00</strong><span>초</span></div>
+                        </div>
+                        <div class="hero-meta">
+                            <span id="next-time" class="meta-chip">00:00</span>
+                            <span id="next-day" class="meta-chip">오늘</span>
+                            <span id="next-enabled" class="meta-chip">알림 꺼짐</span>
+                            <span id="next-checks" class="meta-chip check-chip">확인 0회</span>
+                        </div>
+                    </div>
+                    <div class="avatar-orbit" aria-hidden="true"><span id="next-emoji">⏰</span></div>
+                </div>
+
+                <div class="summary-strip" aria-label="알람 요약">
+                    <div class="summary-item"><strong id="enabled-count">0</strong><span>켜진 알람</span></div>
+                    <div class="summary-item"><strong id="total-checks">0회</strong><span>확인 횟수</span></div>
+                    <div class="summary-item"><strong id="next-period">AM</strong><span>다음 시간대</span></div>
+                </div>
+
+                <div class="section-head">
+                    <h2>다가오는 알림</h2>
+                    <button class="section-action" type="button" data-screen-target="alarms" aria-label="알림 화면으로 이동">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        관리
+                    </button>
+                </div>
+                <div id="upcoming-list" class="upcoming-list"></div>
+            </section>
+
+            <section id="alarms-screen" class="screen" aria-labelledby="alarms-title">
+                <div class="toolbar">
+                    <div class="screen-title">
+                        <h2 id="alarms-title">알림</h2>
+                        <p id="alarm-summary">데뷔시를 골라 켜고 끌 수 있어요.</p>
+                    </div>
+                    <button id="enable-visible" class="icon-button" type="button" aria-label="현재 목록 알람 모두 켜기">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M5 12.5 9.2 17 19 7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="segment" role="tablist" aria-label="시간대 필터">
+                    <button class="active" type="button" data-filter="all" role="tab" aria-selected="true">전체</button>
+                    <button type="button" data-filter="am" role="tab" aria-selected="false">오전</button>
+                    <button type="button" data-filter="pm" role="tab" aria-selected="false">오후</button>
+                </div>
+
+                <div id="alarm-list" class="alarm-list"></div>
+                <div class="legal-links">
+                    <a href="https://supremo0421.github.io/MIXXTIME/" target="_blank" rel="noopener">Privacy Policy</a>
+                </div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav" aria-label="주요 화면">
+            <button class="nav-button active" type="button" data-screen-target="home" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M4.5 10.8 12 4.5l7.5 6.3v8.7a1 1 0 0 1-1 1h-4.2v-5.2H9.7v5.2H5.5a1 1 0 0 1-1-1v-8.7Z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                홈
+            </button>
+            <button class="nav-button" type="button" data-screen-target="alarms">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M6.3 10.6a5.7 5.7 0 1 1 11.4 0c0 3.3 1.2 4.5 2.1 5.4H4.2c.9-.9 2.1-2.1 2.1-5.4ZM9.8 19.1a2.4 2.4 0 0 0 4.4 0" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                알림
+            </button>
+        </nav>
+
+        <div id="sync-toast" class="sync-toast" role="status" aria-live="polite">알림이 저장됐어요.</div>
+    </div>
+
+    <script>
+        const members = {
+            yunah: { name: "윤아시", emoji: "🐰", color: "#3B82F6", soft: "#eaf2ff", border: "#bfdbfe", wash: "rgba(59, 130, 246, 0.18)", dob: "01.26" },
+            haewon: { name: "해원시", emoji: "🐻", color: "#d8dde9", soft: "#f6f7fb", border: "#d8dde9", wash: "rgba(160, 170, 190, 0.18)", dob: "02.25" },
+            jiwoo: { name: "지우시", emoji: "🐕", color: "#EF4444", soft: "#fff0f0", border: "#fecaca", wash: "rgba(239, 68, 68, 0.16)", dob: "04.13" },
+            gyujin: { name: "규진시", emoji: "🐱", color: "#EC4899", soft: "#fff0f8", border: "#fbcfe8", wash: "rgba(236, 72, 153, 0.16)", dob: "05.26" },
+            lily: { name: "릴리시", emoji: "🐨", color: "#38BDF8", soft: "#eaf8ff", border: "#bae6fd", wash: "rgba(56, 189, 248, 0.17)", dob: "10.17" },
+            bae: { name: "배이시", emoji: "🐺", color: "#FBBF24", soft: "#fff8e1", border: "#fde68a", wash: "rgba(251, 191, 36, 0.18)", dob: "12.28" },
+            nswer: { name: "엔써시", emoji: "🐬", color: "#06B6D4", soft: "#e6fbff", border: "#a5f3fc", wash: "rgba(6, 182, 212, 0.16)", dob: "03.01" },
+            nmixx: { name: "데뷔시", emoji: "💙", color: "#2563EB", soft: "#eef4ff", border: "#bfdbfe", wash: "rgba(37, 99, 235, 0.16)", dob: "02.22" }
+        };
+
+        const defaultAlarms = [
+            { id: "yunah_am", member: "yunah", time: "01:26", enabled: true },
+            { id: "nmixx_am", member: "nmixx", time: "02:22", enabled: false },
+            { id: "haewon_am", member: "haewon", time: "02:25", enabled: true },
+            { id: "nswer_am", member: "nswer", time: "03:01", enabled: false },
+            { id: "jiwoo_am", member: "jiwoo", time: "04:13", enabled: false },
+            { id: "gyujin_am", member: "gyujin", time: "05:26", enabled: false },
+            { id: "lily_am", member: "lily", time: "10:17", enabled: false },
+            { id: "bae_am", member: "bae", time: "00:28", enabled: false },
+            { id: "bae_pm", member: "bae", time: "12:28", enabled: false },
+            { id: "yunah_pm", member: "yunah", time: "13:26", enabled: false },
+            { id: "nmixx_pm", member: "nmixx", time: "14:22", enabled: false },
+            { id: "haewon_pm", member: "haewon", time: "14:25", enabled: false },
+            { id: "nswer_pm", member: "nswer", time: "15:01", enabled: false },
+            { id: "jiwoo_pm", member: "jiwoo", time: "16:13", enabled: false },
+            { id: "gyujin_pm", member: "gyujin", time: "17:26", enabled: false },
+            { id: "lily_pm", member: "lily", time: "22:17", enabled: false }
+        ];
+
+        const ALARMS_KEY = "ntime.alarms";
+        const CHECKS_KEY = "ntime.checks";
+
+        let alarms = loadState();
+        let checkState = loadCheckState();
+        let currentFilter = "all";
+        let toastTimer = 0;
+
+        const els = {
+            homeScreen: document.getElementById("home-screen"),
+            alarmsScreen: document.getElementById("alarms-screen"),
+            nextCard: document.getElementById("next-card"),
+            homeTitle: document.getElementById("home-title"),
+            nextEmoji: document.getElementById("next-emoji"),
+            nextTime: document.getElementById("next-time"),
+            nextDay: document.getElementById("next-day"),
+            nextEnabled: document.getElementById("next-enabled"),
+            nextChecks: document.getElementById("next-checks"),
+            nextPeriod: document.getElementById("next-period"),
+            countHours: document.getElementById("count-hours"),
+            countMinutes: document.getElementById("count-minutes"),
+            countSeconds: document.getElementById("count-seconds"),
+            enabledCount: document.getElementById("enabled-count"),
+            totalChecks: document.getElementById("total-checks"),
+            upcomingList: document.getElementById("upcoming-list"),
+            alarmList: document.getElementById("alarm-list"),
+            alarmSummary: document.getElementById("alarm-summary"),
+            toast: document.getElementById("sync-toast"),
+            enableVisible: document.getElementById("enable-visible")
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(ALARMS_KEY);
+                if (!raw) return defaultAlarms.map((alarm) => ({ ...alarm }));
+                const saved = JSON.parse(raw);
+                return defaultAlarms.map((alarm) => {
+                    const found = saved.find((item) => item.id === alarm.id);
+                    return found ? { ...alarm, enabled: Boolean(found.enabled) } : { ...alarm };
+                });
+            } catch {
+                return defaultAlarms.map((alarm) => ({ ...alarm }));
+            }
+        }
+
+        function sanitizeCount(value) {
+            const count = Number(value);
+            return Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+        }
+
+        function loadCheckState() {
+            try {
+                const raw = localStorage.getItem(CHECKS_KEY);
+                const saved = raw ? JSON.parse(raw) : {};
+                const state = {
+                    total: sanitizeCount(saved.total),
+                    alarms: {},
+                    members: {},
+                    occurrences: saved.occurrences && typeof saved.occurrences === "object" ? { ...saved.occurrences } : {}
+                };
+                defaultAlarms.forEach((alarm) => {
+                    state.alarms[alarm.id] = sanitizeCount(saved.alarms?.[alarm.id]);
+                });
+                Object.keys(members).forEach((memberKey) => {
+                    state.members[memberKey] = sanitizeCount(saved.members?.[memberKey]);
+                });
+                return state;
+            } catch {
+                return {
+                    total: 0,
+                    alarms: Object.fromEntries(defaultAlarms.map((alarm) => [alarm.id, 0])),
+                    members: Object.fromEntries(Object.keys(members).map((memberKey) => [memberKey, 0])),
+                    occurrences: {}
+                };
+            }
+        }
+
+        function saveCheckState() {
+            localStorage.setItem(CHECKS_KEY, JSON.stringify(checkState));
+        }
+
+        function getAlarmChecks(alarmId) {
+            return sanitizeCount(checkState.alarms[alarmId]);
+        }
+
+        function getTotalChecks() {
+            return sanitizeCount(checkState.total);
+        }
+
+        function getCurrentSeoulMinute(date = new Date()) {
+            const parts = getSeoulParts(date);
+            return `${parts.hour}:${parts.minute}`;
+        }
+
+        function getActiveAlarm(date = new Date()) {
+            const currentMinute = getCurrentSeoulMinute(date);
+            return alarms.find((alarm) => alarm.time === currentMinute) || null;
+        }
+
+        function getActiveWindowEnd(date = new Date()) {
+            const parts = getSeoulParts(date);
+            return new Date(`${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:00+09:00`).getTime() + 60000;
+        }
+
+        function getOccurrenceKey(alarm, date = new Date()) {
+            const parts = getSeoulParts(date);
+            return `${parts.year}-${parts.month}-${parts.day}:${alarm.id}:${alarm.time}`;
+        }
+
+        function getCheckAvailability(alarm, date = new Date()) {
+            const isActive = alarm.time === getCurrentSeoulMinute(date);
+            const occurrenceKey = isActive ? getOccurrenceKey(alarm, date) : "";
+            return {
+                isActive,
+                occurrenceKey,
+                checked: Boolean(occurrenceKey && checkState.occurrences?.[occurrenceKey])
+            };
+        }
+
+        function recordAlarmCheck(alarm) {
+            const member = members[alarm.member];
+            const availability = getCheckAvailability(alarm);
+            if (!availability.isActive) {
+                showToast("데뷔시 정각에만 확인할 수 있어요.");
+                return;
+            }
+            if (availability.checked) {
+                showToast("이번 데뷔시는 이미 확인했어요.");
+                return;
+            }
+
+            checkState.total = getTotalChecks() + 1;
+            checkState.alarms[alarm.id] = getAlarmChecks(alarm.id) + 1;
+            checkState.members[alarm.member] = sanitizeCount(checkState.members[alarm.member]) + 1;
+            checkState.occurrences[availability.occurrenceKey] = true;
+            saveCheckState();
+            renderHome();
+            renderAlarms();
+            showToast(`${member.name} 확인 ${getAlarmChecks(alarm.id)}회`);
+        }
+
+        function saveState({ silent = false } = {}) {
+            localStorage.setItem(ALARMS_KEY, JSON.stringify(alarms));
+            syncAlarmsWithNative();
+            if (!silent) showToast("알림이 저장됐어요.");
+        }
+
+        function syncAlarmsWithNative() {
+            if (!window.NTimeBridge || !window.NTimeBridge.updateAllAlarms) return;
+            const payload = alarms.map((alarm) => {
+                const member = members[alarm.member];
+                return {
+                    id: alarm.id,
+                    time: alarm.time,
+                    title: `${member.emoji} ${member.name}`,
+                    text: `지금은 ${member.name}!`,
+                    enabled: alarm.enabled
+                };
+            });
+            window.NTimeBridge.updateAllAlarms(JSON.stringify(payload));
+        }
+
+        function showToast(message) {
+            window.clearTimeout(toastTimer);
+            els.toast.textContent = message;
+            els.toast.classList.add("show");
+            toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), 1500);
+        }
+
+        function getSeoulParts(date = new Date()) {
+            const formatter = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Seoul",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hourCycle: "h23"
+            });
+            const parts = Object.fromEntries(formatter.formatToParts(date).map((part) => [part.type, part.value]));
+            return parts;
+        }
+
+        function getTodaySeoulDateString() {
+            const parts = getSeoulParts();
+            return `${parts.year}-${parts.month}-${parts.day}`;
+        }
+
+        function getUpcomingAlarms(count, { enabledOnly = false } = {}) {
+            const now = Date.now();
+            const today = getTodaySeoulDateString();
+            return alarms
+                .filter((alarm) => !enabledOnly || alarm.enabled)
+                .map((alarm) => {
+                    let targetTime = new Date(`${today}T${alarm.time}:00+09:00`).getTime();
+                    let dayLabel = "오늘";
+                    if (targetTime <= now) {
+                        targetTime += 24 * 60 * 60 * 1000;
+                        dayLabel = "내일";
+                    }
+                    return { alarm, targetTime, dayLabel };
+                })
+                .sort((a, b) => a.targetTime - b.targetTime)
+                .slice(0, count);
+        }
+
+        function formatDisplayTime(time) {
+            const [hourRaw, minute] = time.split(":");
+            const hour = Number(hourRaw);
+            const period = hour >= 12 ? "PM" : "AM";
+            const displayHour = hour % 12 || 12;
+            return {
+                period,
+                compact: `${period} ${String(displayHour).padStart(2, "0")}:${minute}`,
+                korean: `${hour < 12 ? "오전" : "오후"} ${String(displayHour).padStart(2, "0")}:${minute}`
+            };
+        }
+
+        function setMemberColor(node, memberKey) {
+            const member = members[memberKey];
+            node.style.setProperty("--member-color", member.color);
+            node.style.setProperty("--member-soft", member.soft);
+            node.style.setProperty("--member-border", member.border);
+            node.style.setProperty("--member-wash", member.wash);
+        }
+
+        function renderHome() {
+            const activeAlarm = getActiveAlarm();
+            const [nextUpcoming] = getUpcomingAlarms(1, { enabledOnly: false });
+            const next = activeAlarm
+                ? { alarm: activeAlarm, targetTime: getActiveWindowEnd(), dayLabel: "지금" }
+                : nextUpcoming;
+            const upcoming = getUpcomingAlarms(4, { enabledOnly: false });
+            const enabled = alarms.filter((alarm) => alarm.enabled).length;
+
+            if (next) {
+                const member = members[next.alarm.member];
+                const display = formatDisplayTime(next.alarm.time);
+                const availability = getCheckAvailability(next.alarm);
+                setMemberColor(els.nextCard, next.alarm.member);
+                els.homeTitle.textContent = `${member.name}까지`;
+                els.nextEmoji.textContent = member.emoji;
+                els.nextTime.textContent = display.compact;
+                els.nextDay.textContent = next.dayLabel;
+                els.nextEnabled.textContent = next.alarm.enabled ? "알림 켜짐" : "알림 꺼짐";
+                els.nextChecks.textContent = availability.isActive
+                    ? `${availability.checked ? "확인 완료" : "확인 가능"} · ${getAlarmChecks(next.alarm.id)}회`
+                    : `정각 대기 · ${getAlarmChecks(next.alarm.id)}회`;
+                els.nextChecks.classList.toggle("ready", availability.isActive && !availability.checked);
+                els.nextChecks.classList.toggle("checked", availability.checked);
+                els.nextCard.classList.toggle("check-ready", availability.isActive && !availability.checked);
+                els.nextCard.classList.toggle("check-disabled", !availability.isActive || availability.checked);
+                els.nextCard.setAttribute("aria-disabled", String(!availability.isActive || availability.checked));
+                els.nextCard.setAttribute("aria-label", availability.isActive && !availability.checked ? `${member.name} 확인` : `${member.name} 확인 비활성화`);
+                els.nextPeriod.textContent = display.period;
+                els.nextCard.dataset.alarmId = next.alarm.id;
+            }
+
+            els.enabledCount.textContent = String(enabled);
+            els.totalChecks.textContent = `${getTotalChecks()}회`;
+            els.upcomingList.innerHTML = upcoming.map(({ alarm, targetTime, dayLabel }) => {
+                const member = members[alarm.member];
+                const display = formatDisplayTime(alarm.time);
+                const minutesLeft = Math.max(1, Math.round((targetTime - Date.now()) / 60000));
+                return `
+                    <article class="upcoming-row" style="--member-color:${member.color};--member-soft:${member.soft};--member-border:${member.border};--member-wash:${member.wash}">
+                        <div class="member-dot" aria-hidden="true">${member.emoji}</div>
+                        <div class="row-main">
+                            <strong>${member.name}</strong>
+                            <span>${dayLabel} · ${minutesLeft >= 60 ? `${Math.floor(minutesLeft / 60)}시간 ${minutesLeft % 60}분 뒤` : `${minutesLeft}분 뒤`} · <span class="check-count-text">확인 ${getAlarmChecks(alarm.id)}회</span></span>
+                        </div>
+                        <div class="row-time">${display.compact}<span>${alarm.enabled ? "켜짐" : "꺼짐"}</span></div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function renderAlarms() {
+            const filtered = alarms
+                .filter((alarm) => currentFilter === "all" || (currentFilter === "am" ? Number(alarm.time.slice(0, 2)) < 12 : Number(alarm.time.slice(0, 2)) >= 12))
+                .sort((a, b) => a.time.localeCompare(b.time));
+
+            els.alarmSummary.textContent = `${filtered.length}개 중 ${filtered.filter((alarm) => alarm.enabled).length}개가 켜져 있어요.`;
+            els.alarmList.innerHTML = "";
+
+            let previousPeriod = "";
+            filtered.forEach((alarm) => {
+                const member = members[alarm.member];
+                const display = formatDisplayTime(alarm.time);
+                if (currentFilter === "all" && display.period !== previousPeriod) {
+                    previousPeriod = display.period;
+                    const label = document.createElement("div");
+                    label.className = "period-label";
+                    label.textContent = display.period === "AM" ? "오전" : "오후";
+                    els.alarmList.appendChild(label);
+                }
+
+                const row = document.createElement("article");
+                row.className = "alarm-row";
+                row.style.setProperty("--member-color", member.color);
+                row.style.setProperty("--member-soft", member.soft);
+                row.style.setProperty("--member-border", member.border);
+                row.style.setProperty("--member-wash", member.wash);
+                row.innerHTML = `
+                    <div class="member-dot" aria-hidden="true">${member.emoji}</div>
+                    <div class="row-main">
+                        <strong>${member.name}</strong>
+                        <span>${member.dob} · <span class="check-count-text">확인 ${getAlarmChecks(alarm.id)}회</span></span>
+                    </div>
+                    <div class="row-time">${display.korean}<span>${display.period}</span></div>
+                    <label class="switch" aria-label="${member.name} ${display.korean} 알림">
+                        <input type="checkbox" data-alarm-id="${alarm.id}" ${alarm.enabled ? "checked" : ""}>
+                        <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                `;
+                els.alarmList.appendChild(row);
+            });
+        }
+
+        function updateCountdown() {
+            const activeAlarm = getActiveAlarm();
+            const [next] = getUpcomingAlarms(1, { enabledOnly: false });
+            if (!activeAlarm && !next) return;
+
+            let diff = Math.max(0, (activeAlarm ? getActiveWindowEnd() : next.targetTime) - Date.now());
+            const hours = Math.floor(diff / 3600000);
+            diff %= 3600000;
+            const minutes = Math.floor(diff / 60000);
+            diff %= 60000;
+            const seconds = Math.floor(diff / 1000);
+
+            els.countHours.textContent = String(hours).padStart(2, "0");
+            els.countMinutes.textContent = String(minutes).padStart(2, "0");
+            els.countSeconds.textContent = String(seconds).padStart(2, "0");
+
+        }
+
+        function showScreen(target) {
+            const isHome = target === "home";
+            els.homeScreen.classList.toggle("active", isHome);
+            els.alarmsScreen.classList.toggle("active", !isHome);
+            document.querySelectorAll("[data-screen-target]").forEach((button) => {
+                const active = button.dataset.screenTarget === target;
+                button.classList.toggle("active", active);
+                if (button.classList.contains("nav-button")) {
+                    button.setAttribute("aria-current", active ? "page" : "false");
+                }
+            });
+            if (isHome) renderHome();
+            else renderAlarms();
+        }
+
+        document.addEventListener("click", (event) => {
+            const screenButton = event.target.closest("[data-screen-target]");
+            if (screenButton) {
+                showScreen(screenButton.dataset.screenTarget);
+                return;
+            }
+
+            const filterButton = event.target.closest("[data-filter]");
+            if (filterButton) {
+                currentFilter = filterButton.dataset.filter;
+                document.querySelectorAll("[data-filter]").forEach((button) => {
+                    const active = button === filterButton;
+                    button.classList.toggle("active", active);
+                    button.setAttribute("aria-selected", String(active));
+                });
+                renderAlarms();
+            }
+        });
+
+        els.alarmList.addEventListener("change", (event) => {
+            const input = event.target.closest("input[data-alarm-id]");
+            if (!input) return;
+            const alarm = alarms.find((item) => item.id === input.dataset.alarmId);
+            if (!alarm) return;
+            alarm.enabled = input.checked;
+            saveState();
+            renderHome();
+            renderAlarms();
+        });
+
+        els.enableVisible.addEventListener("click", () => {
+            const visibleIds = new Set(
+                alarms
+                    .filter((alarm) => currentFilter === "all" || (currentFilter === "am" ? Number(alarm.time.slice(0, 2)) < 12 : Number(alarm.time.slice(0, 2)) >= 12))
+                    .map((alarm) => alarm.id)
+            );
+            alarms = alarms.map((alarm) => visibleIds.has(alarm.id) ? { ...alarm, enabled: true } : alarm);
+            saveState();
+            renderHome();
+            renderAlarms();
+        });
+
+        els.nextCard.addEventListener("click", () => {
+            const alarm = alarms.find((item) => item.id === els.nextCard.dataset.alarmId);
+            if (!alarm) return;
+            recordAlarmCheck(alarm);
+        });
+
+        els.nextCard.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            els.nextCard.click();
+        });
+
+        renderHome();
+        renderAlarms();
+        updateCountdown();
+        saveState({ silent: true });
+        window.setInterval(() => {
+            renderHome();
+            updateCountdown();
+        }, 1000);
+    </script>
+</body>
+</html>
